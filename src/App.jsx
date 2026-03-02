@@ -11,6 +11,7 @@ const App = () => {
   const [hobby, setHobby] = useState([]);
   const [error, setError] = useState([]);
   const Navigate = useNavigate();
+  const [searchData, setSearchData] = useState([]);
 
   const handleChange = (e) => {
     let { name, value, checked } = e.target;
@@ -87,13 +88,23 @@ const App = () => {
     setHobby(data.hobby);
     Navigate('/addemployee');
   }
+
+  const handleSearch = (e) => {
+    const { value } = e.target;
+    let newList = list.filter((item) => {
+      if (item.ename.toLowerCase().includes(value.toLowerCase())) {
+        return item;
+      }
+    })
+    setSearchData(newList);
+  }
   return (
     <>
-      <Header />
+      <Header handleSearch={handleSearch} />
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/addemployee' element={<AddEmployee employee={employee} hobby={hobby} handleChange={handleChange} handleSubmit={handleSubmit} error={error} />} />
-        <Route path='/viewemployees' element={<ViewEmployees list={list} handleDelete={handleDelete} handleEdit={handleEdit} />} />
+        <Route path='/viewemployees' element={<ViewEmployees list={searchData.length > 0 ? searchData : list} handleDelete={handleDelete} handleEdit={handleEdit} />} />
       </Routes>
     </>
   )

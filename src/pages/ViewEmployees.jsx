@@ -6,6 +6,7 @@ import { MdDelete } from "react-icons/md";
 
 const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
     const [view, setView] = useState({});
+    const [currentPage, setCurrentPage] = useState(1);
 
     const handleViewPass = (id) => {
         if (view.id == id) {
@@ -15,6 +16,24 @@ const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
             setView({ id: id });
         }
     }
+
+    const handlePrev = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    }
+
+    const handleNext = () => {
+        if (totalPages > currentPage) {
+            setCurrentPage(currentPage + 1);
+        }
+    }
+
+    const dataCount = 5;
+    const totalPages = Math.ceil(list.length / dataCount);
+    const lastIndex = currentPage * dataCount;
+    const firstIndex = lastIndex - dataCount;
+    const data = list.slice(firstIndex, lastIndex);
     return (
         <>
             <div className="container-fluid">
@@ -23,7 +42,7 @@ const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
                         <div className="table-responsive">
                             <table className='table table-bordered table-hover table-striped caption-top text-center align-middle mb-0'>
                                 <caption><h2 className='text-center my-3 text-primary'>Employees Details</h2></caption>
-                                <thead className='table-dark'>
+                                <thead className='table-primary align-middle'>
                                     <tr>
                                         <th>#</th>
                                         <th>Profile Picture</th>
@@ -40,7 +59,7 @@ const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
                                 </thead>
                                 <tbody>
                                     {
-                                        list.map((emp, index) => {
+                                        data.map((emp, index) => {
                                             return (
                                                 <tr key={emp.id}>
                                                     <td>{index + 1}</td>
@@ -52,7 +71,7 @@ const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
                                                     <td>{emp.mobile}</td>
                                                     <td>
                                                         <div className='d-flex justify-content-center align-items-center gap-2'>
-                                                            <input type={view.id == emp.id ? 'text' : 'password'} className='form-control form-control-sm border-0 bg-transparent text-center' style={{ width: "100px" }} value={emp.password} readOnly />
+                                                            <input type={view.id == emp.id ? 'text' : 'password'} className='form-control shadow-none form-control-sm border-0 bg-transparent text-center' style={{ width: "100px" }} value={emp.password} readOnly />
                                                             <button type='button' className='btn btn-sm btn-outline-secondary' onClick={() => handleViewPass(emp.id)}>
                                                                 {view.id == emp.id ? <IoIosEyeOff /> : <IoIosEye />}</button>
                                                         </div>
@@ -78,6 +97,44 @@ const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
                     </div>
                 </div>
             </div>
+            <div className='d-flex justify-content-end position-fixed bottom-0 end-0 me-5'>
+                <nav aria-label="Page navigation example">
+                    <ul className="pagination shadow-none">
+                        <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+                            <button
+                                className="page-link shadow-none"
+                                onClick={handlePrev}
+                            >
+                                Previous
+                            </button>
+                        </li>
+
+                        {[...Array(totalPages)].map((_, index) => (
+                            <li
+                                key={index}
+                                className={`page-item ${currentPage == index + 1 ? "active" : ""}`}
+                            >
+                                <button
+                                    className="page-link shadow-none"
+                                    onClick={() => setCurrentPage(index + 1)}
+                                >
+                                    {index + 1}
+                                </button>
+                            </li>
+                        ))}
+
+                        <li className={`page-item ${currentPage == totalPages ? "disabled" : ""}`}>
+                            <button
+                                className="page-link shadow-none"
+                                onClick={handleNext}
+                            >
+                                Next
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
         </>
     )
 }
