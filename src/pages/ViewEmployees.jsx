@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { IoIosEye } from "react-icons/io";
 import { IoIosEyeOff } from "react-icons/io";
 import { MdEdit } from "react-icons/md";
@@ -34,7 +34,7 @@ const ViewEmployees = ({ view, currentPage, totalPages, setCurrentPage, data, ha
                                         data.map((emp, index) => {
                                             return (
                                                 <tr key={emp.id}>
-                                                    <td>{index + 1}</td>
+                                                    <td>{(currentPage - 1) * 5 + index + 1}</td>
                                                     <td>
                                                         <img src={emp.profileImg} style={{ width: "60px", height: "60px", objectFit: "cover" }} alt={emp.ename} />
                                                     </td>
@@ -54,7 +54,17 @@ const ViewEmployees = ({ view, currentPage, totalPages, setCurrentPage, data, ha
                                                     <td>{emp.address}</td>
                                                     <td className='align-middle'>
                                                         <div className='d-flex justify-content-center gap-2'>
-                                                            <button className='btn btn-danger' type='button' onClick={() => handleDelete(emp.id)}><MdDelete /></button>
+                                                            <button
+                                                                className='btn btn-danger'
+                                                                type='button'
+                                                                onClick={() => {
+                                                                    if (window.confirm("Are you sure you want to delete this employee?")) {
+                                                                        handleDelete(emp.id)
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <MdDelete />
+                                                            </button>
                                                             <button className='btn btn-warning' type='button' onClick={() => handleEdit(emp.id)}><MdEdit /></button>
                                                         </div>
                                                     </td>

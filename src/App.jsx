@@ -10,8 +10,8 @@ const App = () => {
   const [list, setList] = useState([]);
   const [hobby, setHobby] = useState([]);
   const [error, setError] = useState([]);
-  const Navigate = useNavigate();
-  const [searchData, setSearchData] = useState([]);
+  const navigate = useNavigate();
+  const [searchData, setSearchData] = useState("");
   const [view, setView] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -62,7 +62,7 @@ const App = () => {
         }
         return item;
       })
-      Navigate('/viewemployees');
+      navigate('/viewemployees');
     }
     else {
       newList = [...list, { ...employee, id: Date.now() }];
@@ -87,18 +87,13 @@ const App = () => {
   const handleEdit = (id) => {
     let data = list.find(item => item.id == id);
     setEmployee(data);
-    setHobby(data.hobby);
-    Navigate('/addemployee');
+    setHobby(data?.hobby || []);
+    navigate('/addemployee');
   }
 
   const handleSearch = (e) => {
-    const { value } = e.target;
-    let newList = list.filter((item) => {
-      if (item.ename.toLowerCase().includes(value.toLowerCase())) {
-        return item;
-      }
-    })
-    setSearchData(newList);
+    setSearchData(e.target.value);
+    setCurrentPage(1);
   }
 
   const handleViewPass = (id) => {
@@ -123,17 +118,23 @@ const App = () => {
   }
 
   const dataCount = 5;
-  const totalPages = Math.ceil(list.length / dataCount);
+  const filteredData = list.filter((item) =>
+    item.ename.toLowerCase().includes(searchData.toLowerCase())
+  );
+
+  const displayData = searchData ? filteredData : list;
+
+  const totalPages = Math.ceil(displayData.length / dataCount);
   const lastIndex = currentPage * dataCount;
   const firstIndex = lastIndex - dataCount;
-  const data = list.slice(firstIndex, lastIndex);
+  const data = displayData.slice(firstIndex, lastIndex);
   return (
     <>
       <Header handleSearch={handleSearch} />
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/addemployee' element={<AddEmployee employee={employee} hobby={hobby} handleChange={handleChange} handleSubmit={handleSubmit} error={error} />} />
-        <Route path='/viewemployees' element={<ViewEmployees view={view} currentPage={currentPage} totalPages={totalPages} setCurrentPage={setCurrentPage} data={searchData.length > 0 ? searchData : data} handleDelete={handleDelete} handleEdit={handleEdit} handleViewPass={handleViewPass} handlePrev={handlePrev} handleNext={handleNext} />} />
+        <Route path='/viewemployees' element={<ViewEmployees view={view} currentPage={currentPage} totalPages={totalPages} setCurrentPage={setCurrentPage} data={data} handleDelete={handleDelete} handleEdit={handleEdit} handleViewPass={handleViewPass} handlePrev={handlePrev} handleNext={handleNext} />} />
       </Routes>
     </>
   )
