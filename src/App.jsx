@@ -12,6 +12,8 @@ const App = () => {
   const [error, setError] = useState([]);
   const Navigate = useNavigate();
   const [searchData, setSearchData] = useState([]);
+  const [view, setView] = useState({});
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleChange = (e) => {
     let { name, value, checked } = e.target;
@@ -98,13 +100,40 @@ const App = () => {
     })
     setSearchData(newList);
   }
+
+  const handleViewPass = (id) => {
+    if (view.id == id) {
+      setView({});
+    }
+    else {
+      setView({ id: id });
+    }
+  }
+
+  const handlePrev = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  }
+
+  const handleNext = () => {
+    if (totalPages > currentPage) {
+      setCurrentPage(currentPage + 1);
+    }
+  }
+
+  const dataCount = 5;
+  const totalPages = Math.ceil(list.length / dataCount);
+  const lastIndex = currentPage * dataCount;
+  const firstIndex = lastIndex - dataCount;
+  const data = list.slice(firstIndex, lastIndex);
   return (
     <>
       <Header handleSearch={handleSearch} />
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/addemployee' element={<AddEmployee employee={employee} hobby={hobby} handleChange={handleChange} handleSubmit={handleSubmit} error={error} />} />
-        <Route path='/viewemployees' element={<ViewEmployees list={searchData.length > 0 ? searchData : list} handleDelete={handleDelete} handleEdit={handleEdit} />} />
+        <Route path='/viewemployees' element={<ViewEmployees view={view} currentPage={currentPage} totalPages={totalPages} setCurrentPage={setCurrentPage} data={searchData.length > 0 ? searchData : data} handleDelete={handleDelete} handleEdit={handleEdit} handleViewPass={handleViewPass} handlePrev={handlePrev} handleNext={handleNext} />} />
       </Routes>
     </>
   )

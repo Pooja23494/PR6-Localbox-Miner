@@ -4,36 +4,8 @@ import { IoIosEyeOff } from "react-icons/io";
 import { MdEdit } from "react-icons/md";
 import { MdDelete } from "react-icons/md";
 
-const ViewEmployees = ({ list, handleDelete, handleEdit }) => {
-    const [view, setView] = useState({});
-    const [currentPage, setCurrentPage] = useState(1);
+const ViewEmployees = ({ view, currentPage, totalPages, setCurrentPage, data, handleDelete, handleEdit, handleViewPass, handlePrev, handleNext }) => {
 
-    const handleViewPass = (id) => {
-        if (view.id == id) {
-            setView({});
-        }
-        else {
-            setView({ id: id });
-        }
-    }
-
-    const handlePrev = () => {
-        if (currentPage > 1) {
-            setCurrentPage(currentPage - 1);
-        }
-    }
-
-    const handleNext = () => {
-        if (totalPages > currentPage) {
-            setCurrentPage(currentPage + 1);
-        }
-    }
-
-    const dataCount = 5;
-    const totalPages = Math.ceil(list.length / dataCount);
-    const lastIndex = currentPage * dataCount;
-    const firstIndex = lastIndex - dataCount;
-    const data = list.slice(firstIndex, lastIndex);
     return (
         <>
             <div className="container-fluid">
